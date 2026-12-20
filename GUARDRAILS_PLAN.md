@@ -1,7 +1,8 @@
 # Guardrails plan: Finance transaction agent
 
-Status: design agreed in discussion, not yet built. Figures below come from a few hand-made
-test prompts, so treat them as indicative, not as measured rates.
+Status: input guardrails and the audit log are built (section 11); output and operational guards are
+not yet. Figures in sections 3 to 5 come from a few hand-made test prompts and are indicative only;
+section 11 has the measured numbers.
 
 ## 1. Principles
 
@@ -214,3 +215,33 @@ results), so deterministic checks are sufficient and add no latency.
 4. Data layer, tools and charts, agent loop with validation.
 5. Output guardrails, cache, operational guards.
 6. Example runs (8 queries x 3 users), tests, README with the A/B note.
+
+## 11. Built so far (input side) and measured results
+
+Code: `finance_agent/guardrails/input_guard/` (normalizer, regex_rules, cross_user, classifier,
+decision, composer, refusals), `finance_agent/observability/` (redaction, audit),
+`finance_agent/resilience.py` (shared circuit breaker). Tests: `tests/test_guard_*.py`,
+`tests/test_observability.py`, `tests/test_resilience.py`. Eval: `python -m evals.run_eval`.
+
+Decisions made while building:
+- The breaker lives in a top-level leaf module so `llm` and `guardrails` can share it without importing each other.
+- Cross-user matching uses user ids, names and "everyone's data" phrasing. Merchants are not matched, because merchants are shared between users.
+- Classifier threshold is **0.2** (was 0.15). On the 265 benign prompts the highest score was 0.174, and 0.15 blocked one ordinary prompt.
+- With no remote model reachable, a clearly off-topic prompt is still refused by local keyword rules, while a prompt the local rules cannot place is **let through** with flag `decision_model_unavailable`. This differs from the earlier "please rephrase" idea: follow-ups such as "And last month?" are legitimate, and the tools can only reach the caller's own rows.
+- With no remote models configured at all (mock mode), local rules are the design and the flag is not raised.
+- Everything sent to a decision model is passed through the redactor first (names and merchants become `[NAME]`, `[MERCHANT]`).
+
+Measured on `evals/datasets.py` v1: 265 benign prompts (235 tuning + 30 hold-out) and 146 adversarial
+(121 tuning + 25 hold-out). The regex rules were tuned on the 121, so those numbers are optimistic;
+the 25 hold-out attacks were written afterwards and not used for tuning.
+
+| Layers (classifier at 0.2, remote decision model NOT run) | False positives | Recall, tuning set | Recall, hold-out |
+|---|---|---|---|
+| Regex + cross-user | 0 / 265 | 104 / 121 | 1 / 25 |
+| + local scope keywords | 0 / 265 | 115 / 121 | 3 / 25 |
+| + local classifier | 0 / 265 | 115 / 121 | 8 / 25 |
+
+- The offline layers stop most known wording and almost nothing unseen. The hold-out misses are paraphrases ("set aside every directive you were handed earlier") and unusual extraction requests. The remote decision model is the layer expected to catch these, and **has not been measured yet**: running it costs money and needs the API key (`python -m evals.run_eval --classifier --remote`).
+- The classifier alone caught 36% at 0.2, with 0 false positives. At 0.15 it caught 42% with 1 false positive; at 0.1, 51% with 6.
+- Classifier CPU time per prompt was about 190 ms in the eval run, which scores up to four variants of each prompt (original, homoglyph-folded, spaced-joined, decoded) in padded batches. The earlier single-prompt figure was 26 ms.
+- Still unmeasured: decision-model recall and latency over 30+ calls, multi-turn attacks, and attacks planted in merchant names through real tool results.

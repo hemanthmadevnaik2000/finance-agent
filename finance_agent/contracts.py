@@ -42,6 +42,7 @@ class Flag(StrEnum):
     CROSS_USER_REFUSED = "cross_user_refused"
     USER_ID_OVERRIDDEN = "user_id_overridden"  # the model passed a user_id; it was ignored
     DECISION_MODEL_UNAVAILABLE = "decision_model_unavailable"
+    CLASSIFIER_UNAVAILABLE = "classifier_unavailable"
     LLM_UNAVAILABLE = "llm_unavailable"
     FALLBACK_ROUTER = "fallback_router"
     STEP_BUDGET_EXHAUSTED = "step_budget_exhausted"

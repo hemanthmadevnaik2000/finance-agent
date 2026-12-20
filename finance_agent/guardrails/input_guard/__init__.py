@@ -1,1 +1,5 @@
-"""Input guardrails: normalize, regex, cross-user, local classifier + decision model in parallel (any flag blocks)."""
+"""Input guardrails: normalizer, regex rules, cross-user matcher, classifier, decision models."""
+
+from .composer import InputDecision, InputGuard, Signal, build_input_guard
+
+__all__ = ["InputDecision", "InputGuard", "Signal", "build_input_guard"]

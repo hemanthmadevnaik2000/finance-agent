@@ -78,7 +78,7 @@ class Config:
 
     # --- guardrails (thresholds are starting values, tuned on the eval set) -
     jailbreak_model_dir: Path = Path("models/jbdetector")
-    jailbreak_threshold: float = 0.15
+    jailbreak_threshold: float = 0.2  # highest benign score on the eval set was 0.174
     decision_models: tuple[str, ...] = DEFAULT_DECISION_MODELS
     decision_timeout_s: float = 20.0
     scope_min: float = 0.5

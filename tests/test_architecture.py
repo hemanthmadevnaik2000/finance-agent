@@ -24,8 +24,9 @@ ALLOWED: dict[str, set[str]] = {
     # pure helpers
     "state": BASE,  # LangGraph RunState; lets nodes share one type without importing each other
     "textutil": set(),  # sanitising untrusted text; shared by tools and memory
+    "resilience": set(),  # circuit breaker; shared by llm and guardrails
     "periods": BASE,
-    "observability": {"config", "contracts"},
+    "observability": {"config", "contracts", "textutil"},
     # data layer
     "data": BASE | {"periods"},
     "ops": BASE | {"periods"},
@@ -34,8 +35,8 @@ ALLOWED: dict[str, set[str]] = {
     "memory": BASE | {"cache", "textutil"},
     "tools": BASE | {"periods", "ops", "charts", "textutil"},
     # external-facing, independent of each other
-    "llm": BASE | {"observability"},
-    "guardrails": BASE | {"observability"},
+    "llm": BASE | {"observability", "resilience"},
+    "guardrails": BASE | {"observability", "resilience", "textutil"},
 }
 LOWER = set(ALLOWED)  # every non-composition component
 # Composition layer, strictly layered: nodes < graph < pipeline (no cycles).

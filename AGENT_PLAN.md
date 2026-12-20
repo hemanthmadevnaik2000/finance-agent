@@ -348,7 +348,7 @@ finance_agent/
   ops.py               # fixed validated operations
   tools/               # pydantic arg models, registry, data tools, chart tools
   charts.py            # rendering
-  llm/                 # AgentLLM wrapper, breaker, mock model, router
+  llm/                 # AgentLLM wrapper, mock model, router (breaker: resilience.py)
   cache/               # CacheBackend, in-memory, (redis optional)
   memory.py
   guardrails/          # input / output / operational (see GUARDRAILS_PLAN.md)
