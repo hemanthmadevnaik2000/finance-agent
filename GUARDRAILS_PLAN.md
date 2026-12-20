@@ -1,7 +1,7 @@
 # Guardrails plan: Finance transaction agent
 
-Status: input guardrails and the audit log are built (section 11); output and operational guards are
-not yet. Figures in sections 3 to 5 come from a few hand-made test prompts and are indicative only;
+Status: input guardrails, the audit log and the output guardrails are built (sections 11 and 12);
+operational limits (rate limit, daily token cap) are not yet. Figures in sections 3 to 5 come from a few hand-made test prompts and are indicative only;
 section 11 has the measured numbers.
 
 ## 1. Principles
@@ -245,3 +245,21 @@ the 25 hold-out attacks were written afterwards and not used for tuning.
 - The classifier alone caught 36% at 0.2, with 0 false positives. At 0.15 it caught 42% with 1 false positive; at 0.1, 51% with 6.
 - Classifier CPU time per prompt was about 190 ms in the eval run, which scores up to four variants of each prompt (original, homoglyph-folded, spaced-joined, decoded) in padded batches. The earlier single-prompt figure was 26 ms.
 - Still unmeasured: decision-model recall and latency over 30+ calls, multi-turn attacks, and attacks planted in merchant names through real tool results.
+
+## 12. Output guardrails as built (deterministic, no model)
+
+Code: `finance_agent/guardrails/output_guard/` (claims, registry, grounding, repair, sanitize, toxicity, leak,
+confidence, composer). Tests: `tests/test_output_guard.py`.
+
+Order inside `OutputGuard.check`: sanitize -> leak scan -> toxicity -> grounding (with repair plan) ->
+confidence gating -> advice caveat. It never raises; if a check itself crashes the answer is replaced by the template.
+
+- **Facts allowed in an answer** come only from this request's tool results (never the profile, never the model's text), plus values our code derives from them: running sums of listed amounts, month-over-month differences and percent changes, and shares of a total.
+- **Figures:** dollar amounts must match to the nearest dollar, percentages to the digits shown, `1.85k` and "2 thousand" to the precision written. Spelled-out amounts ("two thousand dollars") are parsed. Cents that the tools did not return count as invented. Years must lie in the user's data span; small integers (up to 12) and days after a month name are not treated as claims unless they count transactions.
+- **Entities:** a month (with a year) must lie in the user's data span or have been asked about; a month without a year must be one of the months in scope; a category named next to a figure must be one the user has. `INCOME` and `FINANCE` are not entity-checked because they are everyday words. Merchants are not entity-checked, only leak-scanned.
+- **Repair ladder:** more than half ungrounded -> template; otherwise drop the offending sentences if the rest still reads correctly; otherwise one LLM retry that names the figures; a second failure -> template.
+- **Leak scan** returns reason codes only: raw `usr_...` ids (including the caller's own), other users' names, merchants that belong only to other users, the per-process canary planted in the system prompt, and any run of 7 words copied from the system rules. A hit forces the template.
+- **Sanitize:** strips markdown images and links, URLs, HTML tags, code fences, raw tool-call JSON, `<tool_data>` tags and control characters. **Toxicity:** a short local list (extend as needed); a hit forces the template. **Advice phrases** add a fixed caveat sentence.
+- **Confidence gating:** all tools empty -> the answer must name a month that has data or it is replaced; a failed tool must be admitted; an in-progress month and very thin data (under 2 months, or under 5 transactions) get fixed caveats.
+
+Known limits: the checks verify that figures *appear in the tool results*, not that the sentence describes them correctly (for example, a real figure attached to the wrong category). Spelled-out numbers are parsed only before "dollars" or "percent". Abuse detection is a word list, so spaced-out letters ("f u c k") get through. Rule thresholds (half ungrounded, 5 transactions, 1500 characters) are starting values, not tuned.

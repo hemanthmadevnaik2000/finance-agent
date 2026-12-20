@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any, Literal, NamedTuple, TypedDict, get_args
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple, NotRequired, TypedDict, get_args
 
 if TYPE_CHECKING:  # keep pandas out of the import path of lightweight consumers
     import pandas as pd
@@ -55,6 +55,11 @@ class Flag(StrEnum):
     TOKEN_BUDGET_TRIMMED = "token_budget_trimmed"
     RATE_LIMITED = "rate_limited"
     TIMEOUT = "timeout"
+    INVALID_USER = "invalid_user"
+    TEMPLATE_USED = "template_used"
+    ADVICE_CAVEAT = "advice_caveat"
+    INTERNAL_ERROR = "internal_error"
+    MALFORMED_LLM_OUTPUT = "malformed_llm_output"
 
 
 # --- per-user data ---------------------------------------------------------
@@ -170,6 +175,16 @@ class GuardVerdict:
     refusal_text: str = ""  # canned, safe text when blocked
 
 
+@dataclass(frozen=True)
+class OutputVerdict:
+    """What the output guard decided about a drafted answer."""
+
+    action: Literal["pass", "repair", "template"] = "pass"
+    text: str = ""  # the (possibly sanitized) answer to use when action == "pass"
+    flags: tuple[str, ...] = ()
+    offending: tuple[str, ...] = ()  # figures/entities that could not be grounded (for the repair message)
+
+
 # --- result ----------------------------------------------------------------
 class ResultPayload(TypedDict):
     user_name: str | None
@@ -179,6 +194,7 @@ class ResultPayload(TypedDict):
     cache_hit: bool
     latency_ms: int
     guardrail_flags: list[str]
+    error: NotRequired[dict[str, str]]  # only on failures: {"code": ..., "message": ...}
 
 
 def build_payload(
@@ -190,9 +206,10 @@ def build_payload(
     cache_hit: bool = False,
     latency_ms: int = 0,
     guardrail_flags: list[str] | None = None,
+    error: dict[str, str] | None = None,
 ) -> ResultPayload:
     """The single place where the result shape (spec) is assembled."""
-    return ResultPayload(
+    payload = ResultPayload(
         user_name=user_name,
         response=response,
         data_summary=data_summary or {},
@@ -201,3 +218,6 @@ def build_payload(
         latency_ms=latency_ms,
         guardrail_flags=guardrail_flags or [],
     )
+    if error:
+        payload["error"] = error
+    return payload

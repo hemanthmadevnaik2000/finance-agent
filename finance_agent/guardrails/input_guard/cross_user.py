@@ -13,13 +13,7 @@ import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-# Short first names that are also everyday words. They are matched only as part of a full
-# name, so "pay my bill" is never mistaken for a request about a user called Bill.
-_COMMON_WORDS = frozenset({
-    "will", "mark", "rose", "grace", "hope", "bill", "art", "jack", "dawn", "june", "april",
-    "may", "august", "sue", "pat", "ray", "rob", "lee", "max", "frank", "grant", "guy", "joy",
-    "faith", "lane", "miles", "pearl", "penny", "rich", "sandy", "summer", "kit",
-})
+from ...textutil import COMMON_NAME_WORDS
 
 _ID_LIKE = re.compile(r"\busr[_\-\s]?([a-z0-9]{4,})\b", re.I)
 _PEERS = re.compile(
@@ -64,7 +58,7 @@ class CrossUserMatcher:
                 continue
             pats.append(re.compile(rf"(?<![^\W\d_]){re.escape(name)}(?![^\W\d_])"))
             for tok in re.findall(r"[^\W\d_]{3,}", name):
-                if tok in own_tokens or tok in _COMMON_WORDS:
+                if tok in own_tokens or tok in COMMON_NAME_WORDS:
                     continue
                 pats.append(re.compile(rf"(?<![^\W\d_]){re.escape(tok)}(?![^\W\d_])"))
         return pats

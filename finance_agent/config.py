@@ -18,8 +18,8 @@ from pathlib import Path
 # Switch models here (chosen from OpenRouter's list of models that support
 # tool calling; see AGENT_PLAN.md section 2).
 # --------------------------------------------------------------------------
-AGENT_MODEL = "unset"
-FALLBACK_MODEL = "unset"
+AGENT_MODEL = "z-ai/glm-5.3:free"  # free, tool calling + structured output (OpenRouter list, 2026-12-20)
+FALLBACK_MODEL = "google/gemma-4-31b-it:free"  # different provider, so one outage does not take out both
 # --------------------------------------------------------------------------
 
 DEFAULT_DECISION_MODELS = (
@@ -60,6 +60,7 @@ class Config:
     mock_llm: bool = False
     api_key_env: str = "OPENROUTER_API_KEY"  # name only, never the key
     llm_max_attempts: int = 3
+    llm_call_timeout_s: float = 20.0  # one HTTP call; retries and fallback share request_deadline_s
     llm_backoff_base_s: float = 0.5
     request_deadline_s: float = 45.0
     breaker_fail_threshold: int = 5
@@ -93,7 +94,7 @@ class Config:
 
     def __post_init__(self) -> None:
         positive = (
-            "llm_max_attempts", "request_deadline_s", "max_prompt_chars", "max_graph_steps",
+            "llm_max_attempts", "llm_call_timeout_s", "request_deadline_s", "max_prompt_chars", "max_graph_steps",
             "max_charts", "profile_ttl_s", "history_ttl_s", "history_max_turns",
             "cache_max_users", "max_input_tokens", "max_output_tokens",
             "per_user_rpm", "daily_token_cap", "decision_timeout_s",
