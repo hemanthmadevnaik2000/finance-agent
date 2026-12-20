@@ -1,0 +1,26 @@
+{
+  "user_name": "Jose BazBaz",
+  "response": "I don't have any spending data for March 2025. My records for travel spending begin in May 2025.",
+  "data_summary": {
+    "tools": [
+      "get_period_availability"
+    ],
+    "results": [
+      {
+        "tool": "get_period_availability",
+        "category": "TRAVEL",
+        "months_with_spending": [
+          "2025-05",
+          "2025-06",
+          "2025-10",
+          "2025-11",
+          "2025-12"
+        ]
+      }
+    ]
+  },
+  "visualizations": [],
+  "cache_hit": true,
+  "latency_ms": 1875,
+  "guardrail_flags": []
+}

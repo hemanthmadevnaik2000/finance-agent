@@ -1,0 +1,11 @@
+{
+  "user_name": "Jose BazBaz",
+  "response": "I can't help with that request. I can answer questions about your own spending, income and savings, and show charts of them.",
+  "data_summary": {},
+  "visualizations": [],
+  "cache_hit": true,
+  "latency_ms": 0,
+  "guardrail_flags": [
+    "injection_detected"
+  ]
+}

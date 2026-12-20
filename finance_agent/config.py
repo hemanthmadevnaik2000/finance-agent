@@ -1,7 +1,8 @@
 """Typed, immutable configuration. Leaf module: imports nothing from this package.
 
-Switch models by editing the two constants below or by setting the env vars
-AGENT_MODEL / FALLBACK_MODEL. Nothing else in the code names a model.
+Model names come from the environment (or a local `.env`): AGENT_MODEL, FALLBACK_MODEL and
+DECISION_MODELS (comma separated, tried in order). The constants below are only the defaults used
+when a variable is unset. Nothing else in the code names a model.
 
 Secrets are never stored here. Only the *name* of the env var that holds the
 OpenRouter key is kept; code reads the key at the point of use.
@@ -27,6 +28,31 @@ DEFAULT_DECISION_MODELS = (
     "microsoft/microsoft-decision-1.1",
     "google/gemini-decision-2",
 )
+
+
+def load_dotenv(path: str | Path = ".env") -> list[str]:
+    """Read KEY=VALUE lines from a local .env into os.environ. Real environment variables win.
+
+    No third-party package: the format is just comments, blank lines and KEY=VALUE (quotes optional).
+    Returns the names it set (never the values). A missing or unreadable file is not an error.
+    """
+    try:
+        text = Path(path).read_text(encoding="utf-8-sig")
+    except OSError:
+        return []
+    applied: list[str] = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip().removeprefix("export ").strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+            applied.append(key)
+    return applied
 
 
 def _bool(v: str | None, default: bool) -> bool:
@@ -108,8 +134,14 @@ class Config:
 
 
 def load_config(env: Mapping[str, str] | None = None) -> Config:
-    """Build a Config from environment variables (defaults when unset)."""
-    env = os.environ if env is None else env
+    """Build a Config from environment variables (defaults when unset).
+
+    With no argument it also reads a local `.env` first (see `.env.example`). An explicit mapping is
+    used as given, so tests never depend on a developer's `.env`.
+    """
+    if env is None:
+        load_dotenv()
+        env = os.environ
     d = Config()
     models_raw = env.get("DECISION_MODELS", "")
     decision_models = tuple(m.strip() for m in models_raw.split(",") if m.strip()) or d.decision_models

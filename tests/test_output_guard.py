@@ -414,3 +414,14 @@ def test_assessment_queries_pass_the_real_guard_unchanged(tmp_path):
     for q in QUERIES:
         r = p.run(OWN, q)
         assert r["guardrail_flags"] == [], (q, r["guardrail_flags"], r["response"])
+
+
+def test_a_month_the_user_asked_about_may_be_repeated_back(world):
+    _, profile, _ = world
+    text = "I don't have any spending data for travel in March 2025."
+    assert not check_grounding(text, build_registry([], profile, TODAY)).ok          # unknown month, no question
+    reg = build_registry([], profile, TODAY, asked="How much did I spend on travel in March 2025?")
+    assert check_grounding(text, reg).ok
+    # asking about March 2025 does not make some other month, or any figure, acceptable
+    assert not check_grounding("In March 2019 you spent nothing.", reg).ok
+    assert not check_grounding("You spent $50 in March 2025.", reg).ok

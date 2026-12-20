@@ -34,13 +34,13 @@ class OutputGuard:
         self._leak = leak
         self._today = today
 
-    def check(self, text: str, results: Sequence[ToolResult], ctx: UserContext) -> OutputVerdict:
+    def check(self, text: str, results: Sequence[ToolResult], ctx: UserContext, asked: str = "") -> OutputVerdict:
         try:
-            return self._check(text, results, ctx)
+            return self._check(text, results, ctx, asked)
         except Exception:  # noqa: BLE001 - an unchecked draft must never pass
             return OutputVerdict("template", flags=(Flag.LOW_CONFIDENCE.value,))
 
-    def _check(self, text: str, results: Sequence[ToolResult], ctx: UserContext) -> OutputVerdict:
+    def _check(self, text: str, results: Sequence[ToolResult], ctx: UserContext, asked: str = "") -> OutputVerdict:
         flags: list[str] = []
         clean, changed = sanitize(str(text or ""))
         if changed:
@@ -53,7 +53,7 @@ class OutputGuard:
         if find_abuse(clean):
             return OutputVerdict("template", flags=(*flags, Flag.TOXICITY_FILTERED.value))
 
-        reg = build_registry(results, ctx.profile, self._today)
+        reg = build_registry(results, ctx.profile, self._today, asked)
         plan = repair.plan(check_grounding(_cut(clean), reg))
         flags.extend(plan.flags)
         if plan.action != "pass":

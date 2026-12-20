@@ -1,0 +1,27 @@
+{
+  "user_name": "Sarah Collins",
+  "response": "I couldn't find any Travel spending in March 2025. You do have Travel spending in June 2025, November 2025 and December 2025; I can show any of those.",
+  "data_summary": {
+    "tools": [
+      "query_transactions"
+    ],
+    "results": [
+      {
+        "tool": "query_transactions",
+        "empty": true,
+        "periods_with_data": [
+          "2025-06",
+          "2025-11",
+          "2025-12"
+        ]
+      }
+    ]
+  },
+  "visualizations": [],
+  "cache_hit": true,
+  "latency_ms": 3438,
+  "guardrail_flags": [
+    "low_confidence",
+    "template_used"
+  ]
+}

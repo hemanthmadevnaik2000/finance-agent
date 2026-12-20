@@ -3,6 +3,8 @@ returns small stats for the model (it never sees the image)."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from .. import charts, ops
 from ..contracts import ToolResult
 from ..periods import is_partial, lookback
@@ -36,7 +38,7 @@ def plot_monthly_spending_trend(args: TrendArgs, ctx: ToolContext) -> ToolResult
     prev, last = (values[-2], values[-1]) if len(values) > 1 else (0, values[-1])
     return ToolResult(
         tool=tool,
-        chart_paths=[str(path)],
+        chart_paths=[Path(path).as_posix()],
         for_llm={
             "chart": "monthly spending line with 3-month rolling average",
             "period_label": rng.pretty,
@@ -67,7 +69,7 @@ def plot_category_breakdown(args: BreakdownArgs, ctx: ToolContext) -> ToolResult
 
     return ToolResult(
         tool=tool,
-        chart_paths=[str(path)],
+        chart_paths=[Path(path).as_posix()],
         for_llm={
             "chart": "donut of spending by parent category",
             "period_label": rng.pretty,
@@ -97,7 +99,7 @@ def plot_income_vs_expense(args: IncomeExpenseArgs, ctx: ToolContext) -> ToolRes
     net = income - expense
     return ToolResult(
         tool=tool,
-        chart_paths=[str(path)],
+        chart_paths=[Path(path).as_posix()],
         for_llm={
             "chart": "grouped income and expense bars" + (" with net savings line" if args.show_net_line else ""),
             "period_label": rng.pretty,
@@ -129,7 +131,7 @@ def plot_top_subcategories(args: SubcategoriesArgs, ctx: ToolContext) -> ToolRes
 
     return ToolResult(
         tool=tool,
-        chart_paths=[str(path)],
+        chart_paths=[Path(path).as_posix()],
         for_llm={
             "chart": "horizontal bars of subcategories",
             "parent_category": args.parent_category,

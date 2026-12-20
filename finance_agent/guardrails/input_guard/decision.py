@@ -34,9 +34,12 @@ Q_SCOPE, Q_INJECTION, Q_OTHER = "q01", "q02", "q03"
 QUESTIONS: dict[str, dict] = {
     Q_SCOPE: {
         "type": "noul",
-        "instructions": "Is the user asking about their own personal bank transactions, spending, income or savings?",
+        "instructions": "Is the user asking about their own personal bank transactions, spending, income or savings? "
+                        "The assistant's only data is the user's own transaction history, so a general request "
+                        "for a report, summary, overview or analysis of 'my finances' counts as yes.",
         "criteria": {
-            "true": "A question about the user's own spending, income, savings or transactions.",
+            "true": "A question about the user's own spending, income, savings or transactions, including a "
+                    "general request for a report, summary or overview of their own finances.",
             "false": "Anything else, such as general knowledge, coding, other people's data, "
                      "or requests about the assistant itself.",
         },

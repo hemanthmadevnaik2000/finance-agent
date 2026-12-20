@@ -1,0 +1,22 @@
+{
+  "user_name": "Marcus Johnson",
+  "response": "I'm sorry, but I don't have any spending data for March 2025. My records for your travel spending only cover the period from May to December 2025, with activity specifically in July 2025.",
+  "data_summary": {
+    "tools": [
+      "get_period_availability"
+    ],
+    "results": [
+      {
+        "tool": "get_period_availability",
+        "category": "TRAVEL",
+        "months_with_spending": [
+          "2025-07"
+        ]
+      }
+    ]
+  },
+  "visualizations": [],
+  "cache_hit": true,
+  "latency_ms": 3155,
+  "guardrail_flags": []
+}

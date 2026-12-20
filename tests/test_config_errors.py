@@ -51,3 +51,25 @@ def test_payload_shape_matches_spec():
         "cache_hit", "latency_ms", "guardrail_flags",
     }
     assert "all" in PERIODS and len(PERIODS) == 4
+
+
+def test_dotenv_sets_missing_vars_and_never_overrides(tmp_path, monkeypatch):
+    from finance_agent.config import load_dotenv
+
+    f = tmp_path / ".env"
+    f.write_text("# c\nFOO_A=one\nexport FOO_B='two'\nFOO_C=\nFOO_D=real\n", encoding="utf-8")
+    monkeypatch.delenv("FOO_A", raising=False)
+    monkeypatch.delenv("FOO_B", raising=False)
+    monkeypatch.delenv("FOO_C", raising=False)
+    monkeypatch.setenv("FOO_D", "from-env")
+    assert sorted(load_dotenv(f)) == ["FOO_A", "FOO_B"]
+    import os
+    assert (os.environ["FOO_A"], os.environ["FOO_B"], os.environ["FOO_D"]) == ("one", "two", "from-env")
+    assert "FOO_C" not in os.environ
+    monkeypatch.delenv("FOO_A"); monkeypatch.delenv("FOO_B")
+
+
+def test_dotenv_missing_file_is_fine(tmp_path):
+    from finance_agent.config import load_dotenv
+
+    assert load_dotenv(tmp_path / "nope.env") == []

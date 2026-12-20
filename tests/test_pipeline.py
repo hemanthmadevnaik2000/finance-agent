@@ -209,7 +209,7 @@ class Scripted:
     def __init__(self, *verdicts):
         self.verdicts, self.calls = list(verdicts), 0
 
-    def check(self, text, results, ctx):
+    def check(self, text, results, ctx, asked=""):
         v = self.verdicts[min(self.calls, len(self.verdicts) - 1)]
         self.calls += 1
         return v

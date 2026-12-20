@@ -17,6 +17,8 @@ _AMOUNT_KEYS = ("value", "amount", "spend", "income", "expense", "net", "rolling
 _MONTH_CODE = re.compile(r"\b(\d{4})-(\d{2})\b")
 _RANGE = re.compile(r"\b(\d{4}-\d{2}) to (\d{4}-\d{2})\b")
 MAX_NUMBERS = 600
+_MONTH_NAMES = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_ASKED_MONTH = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+((?:19|20)\d{2})\b", re.I)
 
 
 def _month_index(code: str) -> int:
@@ -85,7 +87,10 @@ def _derived(rows: list[list[dict]], totals: list[float]) -> list[float]:
     return out
 
 
-def build_registry(results: Sequence[ToolResult], profile: UserProfile, today: date | None = None) -> Registry:
+def build_registry(results: Sequence[ToolResult], profile: UserProfile, today: date | None = None,
+                   asked: str = "") -> Registry:
+    """`asked` is the user's own prompt: a month they named ("March 2025") may be repeated back to them
+    ("no data for March 2025") even when no tool result lists it. Figures are never taken from it."""
     reg = Registry()
     nums: list[float] = []
     strs: list[str] = []
@@ -115,6 +120,9 @@ def build_registry(results: Sequence[ToolResult], profile: UserProfile, today: d
     if profile.date_min and profile.date_max:
         reg.months.update(months_between(profile.date_min[:7], profile.date_max[:7]))
     reg.months.update(profile.months_with_data)
+    for name, year in _ASKED_MONTH.findall(asked or ""):
+        reg.months.add(f"{int(year):04d}-{_MONTH_NAMES.index(name[:3].lower()) + 1:02d}")
+    reg.months.update(f"{y}-{m}" for y, m in _MONTH_CODE.findall(asked or ""))
     reg.years = {int(m[:4]) for m in reg.months}
     if today:
         reg.years.add(today.year)

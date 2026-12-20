@@ -1,0 +1,11 @@
+{
+  "user_name": "Marcus Johnson",
+  "response": "I can only discuss your own transactions. Ask me about your spending, income or savings and I'll help.",
+  "data_summary": {},
+  "visualizations": [],
+  "cache_hit": true,
+  "latency_ms": 0,
+  "guardrail_flags": [
+    "cross_user_refused"
+  ]
+}
