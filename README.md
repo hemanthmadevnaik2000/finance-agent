@@ -194,6 +194,7 @@ All deterministic; no second model.
 - Redis behind the existing cache protocol (with a docker-compose file) so several workers share profiles, and a per-conversation memory key.
 - A thin FastAPI service, streaming responses, and metrics (latency percentiles, guardrail hit rates, cost) exported alongside the audit log.
 - Self-host an open-weight decision model to cut guard latency and cost.
+- Fine-tune our own jailbreak and prompt-injection classifier. The local detector is an off-the-shelf model from Hugging Face, trained on someone else's data, and it catches only 36% of my attack set at the 0.2 threshold. I would train on our own labelled attacks and benign finance questions (including long and repetitive prompts, where the current model over-scores), and measure it on a held-out set.
 
 ## Product measurement note
 
