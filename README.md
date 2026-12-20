@@ -181,6 +181,7 @@ All deterministic; no second model.
 - The hold-out catch rate of the input guard rests mostly on the decision model, and its full-stack number is unmeasured (see above). Thresholds were set on small sets.
 - The grounding check verifies that a figure *exists* in the tool results, not that it is attached to the right thing: a real number attached to the wrong category would pass. Spaced-out letters can evade the abuse list. Merchants are leak-scanned but not entity-checked.
 - Empty-result answers are not always as helpful as they could be: when the model asks which months have data instead of querying the requested period, it may say "your data begins in May" without listing months to try (see Q6 in the results).
+- The local classifier is trained on short prompts. It scores some very repetitive text (for example one sentence repeated hundreds of times) as an attack. Ordinary long prompts pass; I did not test a broad set of long benign prompts.
 - The model's wording varies between runs, and I have tested two models only lightly (about 24 live requests).
 - Memory is per user, not per conversation. The cache is in-process and not shared between workers.
 - The first request after start-up is slow (about 5 s) while the classifier and fonts load; `pipeline.warm_up()` moves that cost out of the first request.

@@ -73,11 +73,6 @@ class ToolError(PipelineError):
     public_message = "We could not complete part of your request."
 
 
-class ToolArgError(ToolError):
-    code = "tool_invalid_arguments"
-    retryable = True
-
-
 class ChartRenderError(ToolError):
     code = "chart_render_failed"
 
@@ -88,25 +83,3 @@ class GuardrailUnavailable(PipelineError):
 
     code = "guardrail_unavailable"
     retryable = True
-
-
-class RateLimited(PipelineError):
-    code = "rate_limited"
-    public_message = "You are sending requests too quickly. Please wait a moment."
-    retryable = True
-
-
-class BudgetExceeded(PipelineError):
-    code = "budget_exceeded"
-    public_message = "The usage limit for this account has been reached."
-
-
-class RequestTimeout(PipelineError):
-    code = "request_timeout"
-    public_message = "The request took too long. Please try again."
-    retryable = True
-
-
-# --- cache -----------------------------------------------------------------
-class CacheError(PipelineError):
-    code = "cache_error"

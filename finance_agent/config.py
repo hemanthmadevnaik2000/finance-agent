@@ -115,15 +115,13 @@ class Config:
     # --- operational --------------------------------------------------------
     max_input_tokens: int = 6000
     max_output_tokens: int = 800
-    per_user_rpm: int = 20
-    daily_token_cap: int = 200_000
 
     def __post_init__(self) -> None:
         positive = (
             "llm_max_attempts", "llm_call_timeout_s", "request_deadline_s", "max_prompt_chars", "max_graph_steps",
             "max_charts", "profile_ttl_s", "history_ttl_s", "history_max_turns",
             "cache_max_users", "max_input_tokens", "max_output_tokens",
-            "per_user_rpm", "daily_token_cap", "decision_timeout_s",
+            "decision_timeout_s",
         )
         for name in positive:
             if getattr(self, name) <= 0:

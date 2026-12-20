@@ -14,10 +14,6 @@ T = TypeVar("T")
 CHARS_PER_TOKEN = 4
 
 
-def estimate_tokens(text: str) -> int:
-    return -(-len(text) // CHARS_PER_TOKEN)
-
-
 def fit_history(
     entries: Sequence[T],
     size_of: Callable[[T], int],

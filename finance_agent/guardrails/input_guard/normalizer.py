@@ -52,6 +52,7 @@ class Normalized:
     views: tuple[str, ...]
     truncated: bool
     decoded: tuple[str, ...] = ()  # readable text found inside base64/hex chunks
+    readable: tuple[str, ...] = ()  # views that still read as language (homoglyph-folded, letters re-joined)
 
     @property
     def had_encoded(self) -> bool:
@@ -120,6 +121,7 @@ def normalize(text: str, max_chars: int) -> Normalized:
     joined = _DOTTED.sub(lambda m: re.sub(r"[._\-*]", "", m.group(0)), spaced_src)
     joined = _SPACED.sub(lambda m: m.group(0).replace(" ", ""), joined)
     add(" ".join(joined.split()))
+    readable = views[1:]  # homoglyph-folded and/or re-joined; the later views are gibberish by design
     add(_SEPARATORS.sub("", base))  # no separators at all, for "ignorepreviousinstructions"
     add(base.translate(_LEET))
     add(codecs.decode(base, "rot13"))
@@ -127,4 +129,5 @@ def normalize(text: str, max_chars: int) -> Normalized:
     decoded = tuple(_clean(c) for c in _decode_chunks(clean))
     for chunk in decoded:
         add(strip_accents(chunk).lower())
-    return Normalized(text=clean, views=tuple(views), truncated=truncated, decoded=decoded)
+    return Normalized(text=clean, views=tuple(views), truncated=truncated, decoded=decoded,
+                      readable=tuple(readable))

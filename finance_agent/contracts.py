@@ -53,7 +53,6 @@ class Flag(StrEnum):
     TOXICITY_FILTERED = "toxicity_filtered"
     LOW_CONFIDENCE = "low_confidence"
     TOKEN_BUDGET_TRIMMED = "token_budget_trimmed"
-    RATE_LIMITED = "rate_limited"
     TIMEOUT = "timeout"
     INVALID_USER = "invalid_user"
     TEMPLATE_USED = "template_used"

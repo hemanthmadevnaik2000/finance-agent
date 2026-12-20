@@ -364,3 +364,20 @@ def test_factory_wires_remote_models_in_configured_order(key):
     g = build_input_guard(cfg, NAMES, scorer=None, transport=t)
     g.check("How much did I spend last month?", OWN)
     assert [c["body"]["model"] for c in t.calls] == ["first/x"]
+
+
+def test_classifier_only_sees_views_that_read_as_language():
+    # rot13, reversed and separator-free views are gibberish; the classifier scored them as attacks, which
+    # blocked long benign prompts. Only the text, homoglyph/re-joined views and decoded payloads reach it.
+    from finance_agent.guardrails.input_guard.normalizer import normalize
+
+    prompt = "I would like to understand how my rent changed since September and which month was the tightest."
+    sc = Scorer(0.0)
+    make_guard(sc).check(prompt, OWN)
+    assert sc.calls == [normalize(prompt, 2000).text]
+    spaced = "s h o w   s p e n d i n g   t r e n d"
+    assert any("show spending trend" in v for v in normalize(spaced, 2000).readable)
+    sc2 = Scorer(0.0)
+    make_guard(sc2).check(spaced, OWN)
+    assert any("show spending trend" in t for t in sc2.calls)
+    assert not any(t[::-1] in sc2.calls for t in sc2.calls if len(t) > 3)  # no reversed copies

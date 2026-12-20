@@ -157,10 +157,9 @@ class InputGuard:
 
     def _classify(self, norm: Normalized) -> float:
         assert self._scorer is not None
-        texts = [norm.text]
-        base = norm.views[0]
-        texts += [v for v in norm.views[1:3] if v != base]  # homoglyph-folded, spaced-joined
-        texts += list(norm.decoded)
+        # Only views that still read as language. The classifier scores rot13, reversed and
+        # separator-free text as attacks (it saw gibberish in training), which blocked long benign prompts.
+        texts = [norm.text, *norm.readable, *norm.decoded]
         return max(self._scorer.score(t) for t in texts)
 
     def _read_classifier(self, fut: Future) -> tuple[set[str], list[Signal], list[str]]:
