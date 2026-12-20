@@ -190,7 +190,6 @@ All deterministic; no second model.
 ## With more time
 
 - Run the remote decision-model sweep and tune thresholds on a larger, independently written attack set; add a held-out set that I have not seen.
-- Deterministic empty-result replies that always list periods with data; a second-stage verifier that attaches each number to its entity.
 - Rate limiting and a daily token cap per user; exact token counting; a combined input-plus-output budget.
 - Redis behind the existing cache protocol (with a docker-compose file) so several workers share profiles, and a per-conversation memory key.
 - A thin FastAPI service, streaming responses, and metrics (latency percentiles, guardrail hit rates, cost) exported alongside the audit log.
