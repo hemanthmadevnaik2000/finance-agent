@@ -7,7 +7,7 @@ import pytest
 
 from finance_agent.data import TransactionData, load_transactions
 
-REAL_FILE = Path(__file__).resolve().parents[1] / "assessment_transaction_data (1).xlsx"
+REAL_FILE = Path(__file__).resolve().parents[1] / "test_transaction_date.xlsx"
 
 COLS = [
     "user_id", "user_name", "transaction_date", "transaction_amount",

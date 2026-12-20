@@ -6,7 +6,7 @@
 from finance_agent.data import load_transactions
 from finance_agent.pipeline import TransactionRAGPipeline
 
-pipe = TransactionRAGPipeline(load_transactions("assessment_transaction_data (1).xlsx"))
+pipe = TransactionRAGPipeline(load_transactions("test_transaction_date.xlsx"))
 result = pipe.run("usr_a1b2c3d4", "Show me my spending trend")
 # {"user_name", "response", "data_summary", "visualizations", "cache_hit", "latency_ms", "guardrail_flags"}
 ```
@@ -25,7 +25,7 @@ pip install -r requirements.txt   # add requirements-dev.txt for the tests
 cp .env.example .env              # then put your OpenRouter key in .env
 ```
 
-The data file `assessment_transaction_data (1).xlsx` (sheet `Transactions`) is not in the repository. Put it in the project root or set `DATA_PATH`.
+The data file `test_transaction_date.xlsx` (sheet `Transactions`) is not in the repository. Put it in the project root or set `DATA_PATH`.
 
 | Variable | Meaning |
 |---|---|
@@ -154,7 +154,7 @@ All deterministic; no second model.
 - **Token budget.** The prompt is capped at 2,000 characters; model output is capped at `max_output_tokens=800` per call; and the context (system prompt plus history) is held to `max_input_tokens=6000` by dropping the oldest history turns first (`token_budget_trimmed`). Token counts are estimated at about 4 characters per token; they are not exact, and input and output are capped separately rather than as one combined sum.
 - **Audit log.** One JSON line per request in `logs/audit.jsonl` (git-ignored): request id, `user_id`, redacted prompt and response summary, outcome, latency, per-stage timings and guardrail flags. The redactor replaces every `user_name` and `merchant_name` in the data with `[NAME]`/`[MERCHANT]` and masks emails, phone numbers and card numbers. Only whitelisted fields are written, and identifier fields are redacted before they are cleaned. Writes are best-effort and never fail a request.
 - **Timeout and circuit breaker.** One model call is limited to 20 s, a whole request to 45 s, with up to 3 attempts and exponential backoff (a `Retry-After` header is respected). Each model has its own breaker: 5 consecutive failures open it for 30 s, then one trial call is let through. When the main model is unavailable the fallback model is used, then the keyword router (`llm_unavailable`, `fallback_router`).
-- **Not built.** A per-user rate limit and a daily token cap are not in the spec and are not implemented (`guardrails/operational/ratelimit.py` and `timeouts.py` are placeholders). I would add a sliding-window counter keyed by `user_id` in the same cache backend, returning a polite "try again shortly" with the `rate_limited` flag.
+- **Not built.** A per-user rate limit and a daily token cap are not in the spec and are not implemented. I would add a sliding-window counter keyed by `user_id` in the same cache backend, returning a polite "try again shortly" with the `rate_limited` flag.
 
 ### Graceful degradation (spec section 6)
 

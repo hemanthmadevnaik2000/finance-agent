@@ -74,7 +74,7 @@ def _num(env: Mapping[str, str], key: str, default, cast):
 @dataclass(frozen=True)
 class Config:
     # --- data / paths -------------------------------------------------------
-    data_path: Path = Path("assessment_transaction_data (1).xlsx")
+    data_path: Path = Path("test_transaction_date.xlsx")
     data_sheet: str = "Transactions"
     output_dir: Path = Path("output")
     audit_log_path: Path = Path("logs/audit.jsonl")

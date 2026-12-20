@@ -24,3 +24,7 @@ output/.tmp*
 # scratch output for visual checks
 .scratch/
 evals/results/decision_cache.json
+
+# assessment data and brief stay local
+*.xlsx
+*.pdf

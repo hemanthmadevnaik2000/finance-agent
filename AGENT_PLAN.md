@@ -2,7 +2,7 @@
 
 Companion to `GUARDRAILS_PLAN.md` (guardrail internals live there; this file covers the agent, graph, tools, memory, cache, charts, tests and build order).
 
-Requirements source: `Developer assessment Tabular data agentic AI pipeline.md`.
+Requirements source: the assessment brief (kept local, not in this repository).
 
 ---
 
