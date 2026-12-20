@@ -1,0 +1,25 @@
+# environments and secrets
+.venv/
+.env
+*.key
+
+# large local model files (downloaded by scripts, never committed)
+models/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# runtime artifacts (example outputs under output/ ARE committed)
+logs/
+output/*.tmp
+output/.tmp*
+
+# editor / tool local state
+.claude/settings.local.json
+.vscode/
+
+# scratch output for visual checks
+.scratch/

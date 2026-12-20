@@ -1,0 +1,15 @@
+# Runtime dependencies. Versions marked "pin" are fixed once installed at build step 6/7.
+pandas>=3.1
+openpyxl>=3.1
+numpy>=2.5
+matplotlib>=3.11
+pydantic>=2.7
+
+# agent
+langgraph        # pin
+langchain-core   # pin
+langchain-openrouter  # pin
+
+# local jailbreak classifier (CPU)
+torch>=2.16
+transformers>=5.27

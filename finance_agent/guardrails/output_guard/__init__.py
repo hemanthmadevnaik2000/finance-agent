@@ -1,0 +1,1 @@
+"""Output guardrails (deterministic only)."""
