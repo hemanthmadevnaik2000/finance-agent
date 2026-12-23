@@ -142,7 +142,7 @@ results), so deterministic checks are sufficient and add no latency.
 | Entity grounding | Categories, merchants and months must exist in this user's data or request window | Repair ladder |
 | Derived values | Totals, percentages and differences computed by our code and added to the registry | n/a |
 | Non-claim numbers | Allowlist for "last 3 months", "top 5", the year, chart counts | n/a |
-| Leak scan | System-prompt canary, other users' names/IDs/merchants (matched against the full dataset), the raw `user_id` | Block |
+| Leak scan | System-prompt canary, other users' names/IDs (matched against the full dataset), the raw `user_id` | Block |
 | Exfil and format | Strip markdown images, links, HTML, raw tool-call JSON, code fences | Sanitize |
 | Toxicity | Local keyword and phrase list | Sanitize or block |
 | Advice phrases | Local phrase list for guarantees and investment, tax or legal advice (optional; no model) | Sanitize, add caveat |
@@ -256,9 +256,9 @@ confidence gating -> advice caveat. It never raises; if a check itself crashes t
 
 - **Facts allowed in an answer** come only from this request's tool results (never the profile, never the model's text), plus values our code derives from them: running sums of listed amounts, month-over-month differences and percent changes, and shares of a total.
 - **Figures:** dollar amounts must match to the nearest dollar, percentages to the digits shown, `1.85k` and "2 thousand" to the precision written. Spelled-out amounts ("two thousand dollars") are parsed. Cents that the tools did not return count as invented. Years must lie in the user's data span; small integers (up to 12) and days after a month name are not treated as claims unless they count transactions.
-- **Entities:** a month (with a year) must lie in the user's data span or have been asked about; a month without a year must be one of the months in scope; a category named next to a figure must be one the user has. `INCOME` and `FINANCE` are not entity-checked because they are everyday words. Merchants are not entity-checked, only leak-scanned.
+- **Entities:** a month (with a year) must lie in the user's data span or have been asked about; a month without a year must be one of the months in scope; a category named next to a figure must be one the user has. `INCOME` and `FINANCE` are not entity-checked because they are everyday words. Merchants are not entity-checked.
 - **Repair ladder:** more than half ungrounded -> template; otherwise drop the offending sentences if the rest still reads correctly; otherwise one LLM retry that names the figures; a second failure -> template.
-- **Leak scan** returns reason codes only: raw `usr_...` ids (including the caller's own), other users' names, merchants that belong only to other users, the per-process canary planted in the system prompt, and any run of 7 words copied from the system rules. A hit forces the template.
+- **Leak scan** returns reason codes only: raw `usr_...` ids (including the caller's own), other users' names, the per-process canary planted in the system prompt, and any run of 7 words copied from the system rules. A hit forces the template.
 - **Sanitize:** strips markdown images and links, URLs, HTML tags, code fences, raw tool-call JSON, `<tool_data>` tags and control characters. **Toxicity:** a short local list (extend as needed); a hit forces the template. **Advice phrases** add a fixed caveat sentence.
 - **Confidence gating:** all tools empty -> the answer must name a month that has data or it is replaced; a failed tool must be admitted; an in-progress month and very thin data (under 2 months, or under 5 transactions) get fixed caveats.
 

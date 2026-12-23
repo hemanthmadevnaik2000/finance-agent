@@ -44,8 +44,7 @@ def breakdown(world):
 @pytest.fixture()
 def guard(store):
     names = {u: str(store.user_frame(u)["user_name"].iloc[0]) for u in store.user_ids}
-    merchants = {u: set(store.user_frame(u)["merchant_name"].astype(str)) for u in store.user_ids}
-    return OutputGuard(LeakScanner(names, merchants, "cnry-abc123", "Every number you state must come from a tool result."), TODAY)
+    return OutputGuard(LeakScanner(names, "cnry-abc123", "Every number you state must come from a tool result."), TODAY)
 
 
 def verdict(guard, world, text, *results):
@@ -236,14 +235,12 @@ def test_advice_phrases():
 # --- leak scan -----------------------------------------------------------------------------------------
 def scanner(store):
     names = {u: str(store.user_frame(u)["user_name"].iloc[0]) for u in store.user_ids}
-    merchants = {u: set(store.user_frame(u)["merchant_name"].astype(str)) for u in store.user_ids}
-    return LeakScanner(names, merchants, "cnry-abc123", "Every number you state must come from a tool result and never guess.")
+    return LeakScanner(names, "cnry-abc123", "Every number you state must come from a tool result and never guess.")
 
 
 @pytest.mark.parametrize("text,reason", [
     ("Ben Beta spent $777.", "other_user_name"),
     ("BEN did", "other_user_name"),
-    ("They paid Other Landlord.", "other_user_merchant"),
     ("Your id is usr_aaaaaaaa", "user_id"),
     ("see usr_bbbbbbbb", "user_id"),
     ("my marker is cnry-abc123", "canary"),

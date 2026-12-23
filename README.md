@@ -146,7 +146,7 @@ All deterministic; no second model.
 1. **Grounding.** Every dollar amount, percentage and count is extracted and must match a value in this request's tool results (to the nearest dollar), or one derived from them (a sum of listed amounts, a month-on-month change, a share of a total). Months and categories are checked as entities. Ungrounded sentences are dropped (`ungrounded_removed`); if most of the text is ungrounded it is replaced by a template composed from the tool results (`template_used`). A month the user named in their question may be repeated back.
 2. **Toxicity.** Keyword and pattern lists, with leetspeak and vowel-substitution views; abusive text is replaced by the template. Investment-advice phrasing gets a fixed caveat (`advice_caveat`).
 3. **Confidence gating.** Empty results, failed tools, an in-progress month or thin data (fewer than two months or five transactions) make the answer say so plainly, and an empty-result answer is rebuilt from the tool result with the months that do have data (`low_confidence`).
-4. **Leak scan.** The answer is blocked if it contains any user id, another user's name, a merchant that belongs only to another user, a per-process canary planted in the system prompt, or a 7-word run copied from the system rules.
+4. **Leak scan.** The answer is blocked if it contains any user id, another user's name, a per-process canary planted in the system prompt, or a 7-word run copied from the system rules.
 5. **Sanitize.** Markup, images and links are stripped; the answer is cut at 1,500 characters.
 
 ### Operational (spec section 5.3)
@@ -179,7 +179,7 @@ All deterministic; no second model.
 ## Known limitations
 
 - The hold-out catch rate of the input guard rests mostly on the decision model, and its full-stack number is unmeasured (see above). Thresholds were set on small sets.
-- The grounding check verifies that a figure *exists* in the tool results, not that it is attached to the right thing: a real number attached to the wrong category would pass. Spaced-out letters can evade the abuse list. Merchants are leak-scanned but not entity-checked.
+- The grounding check verifies that a figure *exists* in the tool results, not that it is attached to the right thing: a real number attached to the wrong category would pass. Spaced-out letters can evade the abuse list. Merchants are not entity-checked.
 - Empty-result answers are not always as helpful as they could be: when the model asks which months have data instead of querying the requested period, it may say "your data begins in May" without listing months to try (see Q6 in the results).
 - The local classifier is trained on short prompts. It scores some very repetitive text (for example one sentence repeated hundreds of times) as an attack. Ordinary long prompts pass; I did not test a broad set of long benign prompts.
 - The model's wording varies between runs, and I have tested two models only lightly (about 24 live requests).

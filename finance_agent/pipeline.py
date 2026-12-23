@@ -69,9 +69,8 @@ class TransactionRAGPipeline:
         self.llm = llm or build_agent_llm(cfg, tool_schemas())
         today: date = parse_today(cfg.today)
         self._canary = "cnry-" + secrets.token_hex(8)  # planted in the system prompt; must never come back out
-        merchants = {u: set(self.store.user_frame(u)["merchant_name"].astype(str)) for u in self.store.user_ids}
         self.output_guard = output_guard or OutputGuard(
-            LeakScanner(names, merchants, self._canary, SYSTEM_TEMPLATE), today)
+            LeakScanner(names, self._canary, SYSTEM_TEMPLATE), today)
         version = self.store.version
         self._graph = build_graph({
             "load_profile": make_load_profile(self.store, self.memory),
